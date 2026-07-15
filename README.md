@@ -9,7 +9,7 @@ in a configured brand voice:
 
   ...
 
-## 🎥 Demo
+## 🎥 Demo.  
 
 Watch the complete end-to-end demonstration here:
 
