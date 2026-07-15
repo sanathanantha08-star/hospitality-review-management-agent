@@ -7,6 +7,22 @@ in a configured brand voice:
   **human-in-the-loop (HITL) gate**. A human reviews/edits it in the admin
   dashboard; only on approval does it publish back to the review.
 
+  ...
+
+## 🎥 Demo
+
+Watch the complete end-to-end demonstration here:
+
+**https://drive.google.com/file/d/1lVKXzqAVczXev7vRTcoLogfxjyGfXXPQ/view?usp=sharing**
+
+The demo covers:
+- Mock Google Business Profile review panel
+- Automatic AI replies for 4★–5★ Google reviews
+- Human-in-the-loop approval workflow for 1★–3★ reviews
+- Reputation analytics dashboard
+- End-to-end review publishing back to the mock GBA
+- Seeding new reviews and triggering the processing pipeline
+
 Only reviews with `source == "Google"` are ever touched by the agent - owner
 replies are a Google Business Profile feature, so a couple of Tripadvisor/
 Trip.com reviews are included in the mock purely for visual variety (matching
