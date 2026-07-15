@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+apscheduler
+requests
+pydantic
+python-dotenv
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+python-multipart
+cohere

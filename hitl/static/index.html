@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rizntech Hotel n Suites - Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --accent: #0E9F6E;
+    --accent-dark: #0B7C57;
+    --accent-light: #E6F8F1;
+    --accent-glow: rgba(14,159,110,.18);
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --border: #E5EEEA;
+    --text: #0B1F17;
+    --text2: #5C7268;
+    --red: #E0393E;
+    --amber: #D97706;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Inter', -apple-system, sans-serif; color: var(--text);
+    background:
+      radial-gradient(circle at 8% 0%, var(--accent-glow), transparent 40%),
+      radial-gradient(circle at 95% 15%, var(--accent-glow), transparent 35%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  h1, h2, h3, .num { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+  .topbar {
+    background: rgba(255,255,255,.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .topbar h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .topbar .sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    color: var(--accent-dark); background: var(--accent-light); padding: 6px 12px; border-radius: 20px;
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1; box-shadow:0 0 0 0 var(--accent-glow);} 50%{opacity:.6; box-shadow:0 0 0 6px transparent;} }
+
+  .container { max-width: 1160px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .kpi .label { font-size: 12px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+  .kpi .num { font-size: 30px; font-weight: 700; color: var(--text); }
+  .kpi .num.accent { color: var(--accent-dark); }
+  .kpi .num.amber { color: var(--amber); }
+
+  .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+    box-shadow: 0 2px 16px rgba(11,31,23,.03);
+  }
+  .card h3 { font-size: 13.5px; margin: 0 0 16px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .card h3::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .card canvas { max-height: 230px; }
+  .chart-wrap { position: relative; height: 230px; width: 100%; }
+
+  .pipeline-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .pipe-stat { background: var(--accent-light); border-radius: 10px; padding: 16px; text-align: center; }
+  .pipe-stat .n { font-size: 22px; font-weight: 700; color: var(--accent-dark); font-family: 'Space Grotesk', sans-serif; }
+  .pipe-stat .l { font-size: 11px; color: var(--text2); margin-top: 4px; font-weight: 500; }
+
+  .section-title { font-size: 16px; font-weight: 600; margin: 30px 0 14px; display: flex; align-items: center; gap: 10px; }
+  .section-title .count-badge {
+    background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700;
+    padding: 2px 9px; border-radius: 20px;
+  }
+
+  .alert-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--amber);
+    border-radius: 12px; padding: 20px 22px; margin-bottom: 14px;
+    box-shadow: 0 2px 16px rgba(11,31,23,.03);
+  }
+  .alert-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text2); margin-bottom: 10px; }
+  .rating-badge {
+    display: inline-flex; align-items: center; gap: 3px; background: #FEF3E2; color: var(--amber);
+    font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+  }
+  .review-comment {
+    background: #F6FAF8; border-radius: 8px; padding: 12px 14px; font-size: 13.5px;
+    color: #374151; margin-bottom: 14px; border: 1px solid var(--border);
+  }
+  .draft-label { font-size: 11.5px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px; display: block; }
+  textarea.draft {
+    width: 100%; min-height: 90px; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 13.5px; font-family: inherit; box-sizing: border-box; resize: vertical;
+  }
+  textarea.draft:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .btn-row { margin-top: 12px; display: flex; gap: 10px; }
+  button {
+    border: none; border-radius: 8px; padding: 10px 18px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif; transition: transform .1s;
+  }
+  button:active { transform: scale(.97); }
+  .approve-btn { background: var(--accent); color: #fff; box-shadow: 0 4px 14px var(--accent-glow); }
+  .approve-btn:hover { background: var(--accent-dark); }
+  .reject-btn { background: #FDEDEE; color: var(--red); }
+  .reject-btn:hover { background: #FADCDE; }
+  .empty { text-align: center; color: var(--text2); padding: 50px 0; font-size: 14px; border: 1px dashed var(--border); border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">R</div>
+    <div>
+      <h1>Rizntech Hotel n Suites</h1>
+      <div class="sub">Reputation dashboard &amp; review agent</div>
+    </div>
+  </div>
+  <div class="live-pill"><span class="live-dot"></span> Live</div>
+</div>
+
+<div class="container">
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="label">Average rating</div><div class="num accent" id="kpi-avg">-</div></div>
+    <div class="kpi"><div class="label">Total Google reviews</div><div class="num" id="kpi-total">-</div></div>
+    <div class="kpi"><div class="label">Pending your approval</div><div class="num amber" id="kpi-pending">-</div></div>
+    <div class="kpi"><div class="label">Auto-replied (4-5★)</div><div class="num accent" id="kpi-auto">-</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Rating trend over time</h3>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Rating distribution</h3>
+      <div class="chart-wrap"><canvas id="distChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Sentiment split</h3>
+      <div class="chart-wrap"><canvas id="sentimentChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Reply pipeline</h3>
+      <div class="pipeline-grid">
+        <div class="pipe-stat"><div class="n" id="p-auto">-</div><div class="l">Auto-replied</div></div>
+        <div class="pipe-stat"><div class="n" id="p-pending">-</div><div class="l">Pending</div></div>
+        <div class="pipe-stat"><div class="n" id="p-published">-</div><div class="l">Approved &amp; published</div></div>
+        <div class="pipe-stat"><div class="n" id="p-rejected">-</div><div class="l">Rejected</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Pending your approval <span class="count-badge" id="pending-count">0</span></div>
+  <div id="pending-list"></div>
+
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+let trendChart, distChart, sentimentChart;
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function loadAnalytics() {
+  const res = await fetch(`${API_BASE}/api/analytics`);
+  const d = await res.json();
+
+  document.getElementById("kpi-avg").textContent = d.avg_rating || "-";
+  document.getElementById("kpi-total").textContent = d.total_reviews;
+  document.getElementById("kpi-pending").textContent = d.pipeline.pending_approval;
+  document.getElementById("kpi-auto").textContent = d.pipeline.auto_replied;
+
+  document.getElementById("p-auto").textContent = d.pipeline.auto_replied;
+  document.getElementById("p-pending").textContent = d.pipeline.pending_approval;
+  document.getElementById("p-published").textContent = d.pipeline.published_after_review;
+  document.getElementById("p-rejected").textContent = d.pipeline.rejected;
+
+  const trendLabels = d.trend.map(t => t.date);
+  const trendData = d.trend.map(t => t.avg_rating);
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById("trendChart"), {
+    type: "line",
+    data: { labels: trendLabels, datasets: [{
+      label: "Avg rating", data: trendData, borderColor: "#0E9F6E",
+      backgroundColor: "rgba(14,159,110,.12)", fill: true, tension: 0.35,
+      pointBackgroundColor: "#0E9F6E", pointBorderColor: "#fff", pointBorderWidth: 2, pointRadius: 4
+    }] },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 5, grid: { color: "#EEF4F1" }, ticks: { color: "#5C7268" } },
+        x: { grid: { display: false }, ticks: { color: "#5C7268" } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  const distLabels = Object.keys(d.rating_distribution);
+  const distData = Object.values(d.rating_distribution);
+  if (distChart) distChart.destroy();
+  distChart = new Chart(document.getElementById("distChart"), {
+    type: "bar",
+    data: { labels: distLabels.map(l => l + "★"), datasets: [{
+      data: distData,
+      backgroundColor: ["#E0393E","#D97706","#D9C406","#4CBB8A","#0E9F6E"],
+      borderRadius: 6
+    }] },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        y: { grid: { color: "#EEF4F1" }, ticks: { color: "#5C7268" } },
+        x: { grid: { display: false }, ticks: { color: "#5C7268" } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  if (sentimentChart) sentimentChart.destroy();
+  sentimentChart = new Chart(document.getElementById("sentimentChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Positive", "Neutral", "Negative"],
+      datasets: [{
+        data: [d.sentiment_counts.positive, d.sentiment_counts.neutral, d.sentiment_counts.negative],
+        backgroundColor: ["#0E9F6E", "#D97706", "#E0393E"],
+        borderColor: "#fff", borderWidth: 3
+      }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#5C7268", font: { size: 12 } } } } }
+  });
+}
+
+async function loadPending() {
+  const res = await fetch(`${API_BASE}/api/pending`);
+  const d = await res.json();
+  const container = document.getElementById("pending-list");
+  document.getElementById("pending-count").textContent = d.pending.length;
+
+  if (d.pending.length === 0) {
+    container.innerHTML = `<div class="empty">No reviews waiting on approval right now.</div>`;
+    return;
+  }
+
+  container.innerHTML = d.pending.map(item => `
+    <div class="alert-card" data-review-id="${item.review_id}">
+      <div class="alert-meta"><span class="rating-badge">${item.rating}★</span>${escapeHtml(item.reviewer_name)}</div>
+      <div class="review-comment">"${escapeHtml(item.comment)}"</div>
+      <span class="draft-label">Review agent draft - edit if needed</span>
+      <textarea class="draft">${escapeHtml(item.draft_reply)}</textarea>
+      <div class="btn-row">
+        <button class="approve-btn" onclick="decide('${item.review_id}', 'approve', this)">Approve &amp; Publish</button>
+        <button class="reject-btn" onclick="decide('${item.review_id}', 'reject', this)">Reject</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function decide(reviewId, action, btn) {
+  const card = btn.closest(".alert-card");
+  const finalReply = card.querySelector(".draft").value;
+
+  await fetch(`${API_BASE}/api/pending/${reviewId}/decide`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, final_reply: finalReply })
+  });
+
+  loadPending();
+  loadAnalytics();
+}
+
+loadAnalytics();
+loadPending();
+setInterval(() => { loadAnalytics(); loadPending(); }, 10000);
+</script>
+</body>
+</html>

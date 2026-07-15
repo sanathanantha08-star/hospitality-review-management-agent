@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rizntech Hotel n Suites - Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1a73e8;
+    --yellow: #fbbc04;
+    --border: #dadce0;
+    --text: #202124;
+    --text2: #5f6368;
+    --pill-bg: #f1f3f4;
+    --pink: #d1487a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, Arial, sans-serif; color: var(--text); }
+
+  .dev-banner {
+    background: #202124; color: #fff; text-align: center; font-size: 11.5px;
+    padding: 5px 12px; letter-spacing: .2px;
+  }
+  .dev-banner b { color: var(--yellow); }
+
+  .layout { display: flex; height: calc(100vh - 26px); }
+  .panel { flex: 1 1 58%; max-width: 900px; background: #fff; overflow-y: auto; border-right: 1px solid var(--border); }
+  .mapside { flex: 1 1 42%; position: relative; background: #eef1f4; overflow: hidden; }
+
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px 0;
+  }
+  .hotel-title { font-family: 'Google Sans', Roboto, sans-serif; font-size: 22px; font-weight: 400; margin: 0; }
+  .head-actions { display: flex; gap: 10px; }
+  .icon-btn, .close-btn {
+    border: 1px solid var(--border); border-radius: 20px; background: #fff;
+    font-size: 13px; color: var(--text); padding: 6px 14px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .tabs { display: flex; gap: 28px; padding: 18px 24px 0; border-bottom: 1px solid var(--border); }
+  .tab { font-size: 14px; color: var(--text); padding-bottom: 12px; cursor: pointer; border-bottom: 3px solid transparent; }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px 0; }
+  .pill {
+    border: 1px solid var(--border); background: #fff; border-radius: 20px;
+    font-size: 13px; padding: 7px 14px; cursor: pointer; color: var(--text);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .pill.active { background: #e8f0fe; border-color: #e8f0fe; color: var(--blue); }
+
+  .sort-row { display: flex; gap: 12px; padding: 16px 24px 0; }
+  .sort-pill {
+    background: var(--pill-bg); border: none; border-radius: 20px; font-size: 13px;
+    padding: 8px 14px; color: var(--text); cursor: pointer;
+  }
+
+  .reviews-list { padding: 16px 24px 24px; }
+  .review-card { border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+  .review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .reviewer { display: flex; gap: 12px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 500; font-size: 15px; font-family: 'Google Sans', Roboto, sans-serif;
+  }
+  .reviewer-name { font-size: 14.5px; font-weight: 500; }
+  .review-meta { font-size: 12.5px; color: var(--text2); margin-top: 2px; }
+  .rating-num { font-size: 26px; font-weight: 400; font-family: 'Google Sans', Roboto, sans-serif; white-space: nowrap; }
+  .trip-type { font-size: 12.5px; color: var(--text2); margin: 10px 0 4px; }
+  .review-text { font-size: 14px; line-height: 1.55; color: var(--text); max-width: 640px; }
+  .read-more { color: var(--blue); cursor: pointer; font-size: 14px; }
+
+  .owner-reply { margin-top: 14px; background: #f8f9fa; border-radius: 8px; padding: 12px 14px; }
+  .owner-reply-head { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .owner-badge {
+    min-width: 24px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--blue);
+    color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    font-family: 'Google Sans', Roboto, sans-serif;
+  }
+  .owner-reply-time { font-size: 12px; color: var(--text2); font-weight: 400; }
+  .owner-reply-body { font-size: 13px; margin-top: 6px; line-height: 1.5; white-space: pre-wrap; }
+
+  .pending-pill {
+    margin-top: 14px; display: inline-flex; align-items: center; gap: 6px;
+    background: #fef7e0; color: #b06000; font-size: 12px; font-weight: 500;
+    padding: 6px 10px; border-radius: 6px;
+  }
+  .pending-pill::before { content: "\25CF"; font-size: 8px; }
+
+  .footer-bar {
+    position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-hotel { font-family: 'Google Sans', Roboto, sans-serif; font-size: 16px; }
+  .footer-price { display: flex; align-items: center; gap: 10px; }
+  .deal-badge { background: #e6f4ea; color: #137333; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+  .view-prices-btn { background: var(--blue); color: #fff; border: none; border-radius: 20px; padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer; }
+
+  .map-controls { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .map-btn { width: 36px; height: 36px; background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text2); }
+  .pin { position: absolute; background: var(--pink); color: #fff; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .pin.main { background: var(--pink); font-size: 13px; padding: 7px 14px; }
+  .pin.alt { background: #fff; color: var(--text); }
+
+  .add-review-wrap { max-width: 900px; margin: 20px auto 40px; padding: 0 24px; }
+  .add-review-toggle {
+    background: #fff; border: 1px solid var(--blue); color: var(--blue);
+    border-radius: 20px; padding: 10px 20px; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: 'Google Sans', Roboto, sans-serif;
+  }
+  .add-review-toggle:hover { background: #e8f0fe; }
+  .add-review-panel {
+    margin-top: 14px; background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+  .add-review-hint { margin: 0 0 14px; font-size: 12.5px; color: var(--text2); }
+  .add-review-panel form { display: grid; grid-template-columns: 1.2fr 90px 130px; gap: 10px; align-items: center; }
+  .add-review-panel label { font-size: 12px; color: var(--text2); grid-column: 1 / -1; margin-top: 4px; }
+  .add-review-panel input, .add-review-panel textarea, .add-review-panel select {
+    font-family: Roboto, sans-serif; font-size: 13.5px; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 6px; width: 100%;
+  }
+  .add-review-panel textarea { grid-column: 1 / -1; min-height: 70px; resize: vertical; }
+  .post-review-btn {
+    grid-column: 1 / -1; margin-top: 4px; background: var(--blue); color: #fff;
+    border: none; padding: 11px; border-radius: 20px; font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: 'Google Sans', Roboto, sans-serif;
+  }
+  .post-review-btn:hover { background: #1765cc; }
+</style>
+</head>
+<body>
+
+<div class="dev-banner">LOCAL MOCK GBA <b>&middot;</b> visual clone for testing only, not affiliated with Google</div>
+
+<div class="layout">
+  <div class="panel">
+    <div class="panel-head">
+      <h1 class="hotel-title" id="hotel-name">Loading...</h1>
+      <div class="head-actions">
+        <button class="icon-btn">&#8599;</button>
+        <button class="close-btn">&times; Close</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab">Overview</div>
+      <div class="tab">Prices</div>
+      <div class="tab active">Reviews</div>
+      <div class="tab">Photos</div>
+      <div class="tab">About</div>
+    </div>
+
+    <div class="filters" id="filters"></div>
+
+    <div class="sort-row">
+      <button class="sort-pill">Most helpful &#9662;</button>
+      <button class="sort-pill">All reviews &#9662;</button>
+    </div>
+
+    <div class="reviews-list" id="reviews"></div>
+
+    <div class="footer-bar">
+      <div class="footer-hotel" id="footer-hotel">Rizntech Hotel n Suites</div>
+      <div class="footer-price">
+        <span id="footer-price-num">AED 356</span>
+        <span class="deal-badge">DEAL</span>
+        <button class="view-prices-btn">View prices</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mapside">
+    <svg width="100%" height="100%" viewBox="0 0 500 700" preserveAspectRatio="xMidYMid slice">
+      <rect width="500" height="700" fill="#eef1f4"/>
+      <path d="M-20 60 L520 260" stroke="#c8ccd1" stroke-width="26"/>
+      <path d="M-20 120 L520 320" stroke="#dfe3e8" stroke-width="14"/>
+      <path d="M60 -20 L280 720" stroke="#dfe3e8" stroke-width="10"/>
+      <path d="M180 -20 L420 720" stroke="#dfe3e8" stroke-width="8"/>
+    </svg>
+    <div class="map-controls">
+      <div class="map-btn">+</div>
+      <div class="map-btn">&minus;</div>
+    </div>
+    <div class="pin alt" style="top:14%;left:60%">AED 471</div>
+    <div class="pin alt" style="top:30%;left:38%">AED 123</div>
+    <div class="pin alt" style="top:40%;left:58%">AED 403</div>
+    <div class="pin main" style="top:48%;left:44%">AED 356</div>
+    <div class="pin alt" style="top:62%;left:20%">AED 293</div>
+    <div class="pin alt" style="top:70%;left:55%">AED 574</div>
+    <div class="pin alt" style="top:78%;left:42%">AED 480</div>
+    <div class="pin alt" style="top:84%;left:70%">AED 499</div>
+  </div>
+</div>
+
+<div class="add-review-wrap">
+  <button class="add-review-toggle" id="add-review-toggle">+ Add a review</button>
+  <div class="add-review-panel" id="add-review-panel" style="display:none;">
+    <p class="add-review-hint">Only "Google" source reviews get auto-replied or routed for approval - Tripadvisor/Trip.com are display-only, matching how owner replies really work in the real product.</p>
+    <form id="seed-form">
+      <input type="text" id="f-name" placeholder="Reviewer name" required />
+      <select id="f-rating" required>
+        <option value="5">5 stars</option>
+        <option value="4">4 stars</option>
+        <option value="3">3 stars</option>
+        <option value="2">2 stars</option>
+        <option value="1">1 star</option>
+      </select>
+      <select id="f-source">
+        <option value="Google">Google</option>
+        <option value="Tripadvisor">Tripadvisor</option>
+        <option value="Trip.com">Trip.com</option>
+      </select>
+      <label for="f-comment">Review text</label>
+      <textarea id="f-comment" placeholder="Share details of your own experience at this hotel..." required></textarea>
+      <button type="submit" class="post-review-btn">Post review</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+const LOCATION_ID = "demo-hotel-001";
+const AVATAR_COLORS = ["#1a73e8","#d93025","#188038","#e37400","#9334e6","#12928c","#c5221f","#5f2eea"];
+const FILTER_TAGS = ["All","Service (518)","Property (445)","Nightlife (84)","Cleanliness (207)","Location (166)","Bar (68)","Pets (12)","Breakfast (66)","Dining (77)","+ 18 more"];
+
+function colorForName(name) {
+  let hash = 0;
+  for (const ch of name) hash = ch.charCodeAt(0) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+function initials(name) {
+  return name.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+}
+function timeAgo(iso) {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (days <= 0) return "today";
+  if (days === 1) return "1 day ago";
+  if (days < 30) return `${days} days ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} month${months > 1 ? "s" : ""} ago`;
+  return `${Math.floor(months / 12)} year(s) ago`;
+}
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById("filters").innerHTML = FILTER_TAGS.map((t, i) =>
+  `<div class="pill ${i === 0 ? "active" : ""}">${t}</div>`
+).join("");
+
+async function loadHotel() {
+  const res = await fetch(`${API_BASE}/api/hotel`);
+  const data = await res.json();
+  document.getElementById("hotel-name").textContent = data.name;
+  document.getElementById("footer-hotel").textContent = data.name;
+}
+
+async function loadReviews() {
+  const res = await fetch(`${API_BASE}/v1/locations/${LOCATION_ID}/reviews`);
+  const data = await res.json();
+  const reviews = data.reviews || [];
+  const container = document.getElementById("reviews");
+
+  container.innerHTML = reviews.map(r => {
+    const color = colorForName(r.reviewer_name);
+    const sourceLine = `${timeAgo(r.create_time)} on ${r.source}`;
+    let replyHtml = "";
+    if (r.reply_comment) {
+      replyHtml = `
+        <div class="owner-reply">
+          <div class="owner-reply-head">
+            <span class="owner-badge">AI</span>
+            Review Agent
+            <span class="owner-reply-time">${timeAgo(r.reply_time)}</span>
+          </div>
+          <div class="owner-reply-body">${escapeHtml(r.reply_comment)}</div>
+        </div>`;
+    }
+    return `
+      <div class="review-card">
+        <div class="review-top">
+          <div class="reviewer">
+            <div class="avatar" style="background:${color}">${initials(r.reviewer_name)}</div>
+            <div>
+              <div class="reviewer-name">${escapeHtml(r.reviewer_name)}</div>
+              <div class="review-meta">${sourceLine}</div>
+            </div>
+          </div>
+          <div class="rating-num">${r.rating}/5</div>
+        </div>
+        ${r.trip_type ? `<div class="trip-type">${escapeHtml(r.trip_type)}</div>` : ""}
+        <div class="review-text">${escapeHtml(r.comment)} <span class="read-more">Read more</span></div>
+        ${replyHtml}
+      </div>`;
+  }).join("");
+}
+
+document.getElementById("add-review-toggle").addEventListener("click", () => {
+  const panel = document.getElementById("add-review-panel");
+  panel.style.display = panel.style.display === "none" ? "block" : "none";
+});
+
+document.getElementById("seed-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("f-name").value;
+  const rating = parseInt(document.getElementById("f-rating").value, 10);
+  const comment = document.getElementById("f-comment").value;
+  const source = document.getElementById("f-source").value;
+
+  await fetch(`${API_BASE}/v1/_seed/reviews`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ location_id: LOCATION_ID, reviewer_name: name, rating, comment, source })
+  });
+
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-comment").value = "";
+  document.getElementById("add-review-panel").style.display = "none";
+  loadReviews();
+});
+
+loadHotel();
+loadReviews();
+setInterval(loadReviews, 8000);
+</script>
+</body>
+</html>

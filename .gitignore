@@ -1,0 +1,5 @@
+secrets/
+*.db
+__pycache__/
+token.json
+.env
